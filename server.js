@@ -609,15 +609,28 @@ app.get('/cifra/buscar', async (req, res) => {
     res.status(502).json({ erro: 'Erro ao buscar cifra: ' + e.message });
   }
 });
+const SCRAPER_API_KEY = process.env.SCRAPER_API_KEY || 'b41512b0c2dd2930eee217ef544db77d';
+
 app.get('/cifra/obter', async (req, res) => {
   const { artista, musica, name, artist } = req.query;
   if (!artista || !musica) return res.status(400).json({ erro: 'artista e musica são obrigatórios.' });
   try {
-    const pageUrl  = `https://www.cifraclub.com.br/${encodeURIComponent(artista)}/${encodeURIComponent(musica)}/`;
+    const cifraUrl = `https://www.cifraclub.com.br/${encodeURIComponent(artista)}/${encodeURIComponent(musica)}/`;
+    const pageUrl  = `http://api.scraperapi.com?api_key=${SCRAPER_API_KEY}&url=${encodeURIComponent(cifraUrl)}&render=false`;
     const pageResp = await fetch(pageUrl, {
-      headers: { ...HEADERS_CC, 'Accept': 'text/html,application/xhtml+xml,*/*' },
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(30000),
     });
+    // ScraperAPI retorna 429 quando o limite mensal gratuito é atingido
+    if (pageResp.status === 429) {
+      return res.status(200).json({
+        limiteAtingido: true,
+        titulo: (name || musica).replace(/-/g,' '),
+        artista: artist || artista,
+        cifra: '',
+        tom: 'C',
+        mensagem: 'Limite de buscas mensais atingido. Tente novamente no próximo mês.',
+      });
+    }
     if (!pageResp.ok) throw new Error(`CifraClub retornou ${pageResp.status}`);
     const html = await pageResp.text();
     const $    = cheerio.load(html);
