@@ -1021,4 +1021,7 @@ process.on('unhandledRejection', (reason) => {
   // Não encerra o processo — apenas loga
 });
 
+// ── Health check — acorda o serviço no free tier ─────────────────────────
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 app.listen(PORT, () => console.log(`Base de Adoração API rodando na porta ${PORT}`));
