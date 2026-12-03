@@ -972,6 +972,9 @@ app.delete('/upload', exigirApiKey, async (req, res) => {
   }
 });
 
+// ── Health check — acorda o serviço no free tier ─────────────────────────
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 // Rota não encontrada
 app.use((req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada' });
@@ -995,8 +998,5 @@ process.on('unhandledRejection', (reason) => {
   console.error('[unhandledRejection]', reason);
   // Não encerra o processo — apenas loga
 });
-
-// ── Health check — acorda o serviço no free tier ─────────────────────────
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
 
 app.listen(PORT, () => console.log(`Base de Adoração API rodando na porta ${PORT}`));
